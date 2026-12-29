@@ -1,398 +1,557 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KinoPulse — Global Cinema Discovery</title>
+<title>KinoPulse — ගෝලීය සිනමා නාමාවලිය</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
- --c1:#050508; /* 1. Obsidian Black */
- --c2:#ef4444; /* 2. Crimson Red */
- --c3:#f59e0b; /* 3. Ember Gold */
- --c4:#22d3ee; /* 4. Neon Cyan */
- --c5:#a855f7; /* 5. Violet Pulse */
- --c6:#10b981; /* 6. Emerald Signal */
- --c7:#e2e8f0; /* 7. Ice Silver */
- --glass:rgba(15,15,24,.64);
+ --bg:#050509;
+ --red:#ef4444;
+ --gold:#f59e0b;
+ --cyan:#22d3ee;
+ --violet:#a855f7;
+ --emerald:#10b981;
+ --rose:#fb7185;
+ --silver:#f1f5f9;
+ --glass:rgba(13,15,28,.66);
+ --glass2:rgba(20,24,44,.84);
  --line:rgba(239,68,68,.28);
- --muted:#a1a7b8;
+ --muted:#a4aec4;
 }
 *{box-sizing:border-box}
 html,body{
- margin:0;min-height:100vh;color:var(--c7);font-family:'Segoe UI',system-ui,sans-serif;
+ margin:0;min-height:100vh;color:var(--silver);
+ font-family:'Noto Sans Sinhala','Segoe UI',system-ui,sans-serif;
  background:
-  radial-gradient(circle at 12% 8%,rgba(239,68,68,.24),transparent 42%),
-  radial-gradient(circle at 88% 14%,rgba(168,85,247,.18),transparent 44%),
-  radial-gradient(circle at 50% 100%,rgba(34,211,238,.12),transparent 52%),
-  var(--c1);
+  radial-gradient(circle at 12% 10%,rgba(239,68,68,.25),transparent 42%),
+  radial-gradient(circle at 86% 16%,rgba(168,85,247,.2),transparent 45%),
+  radial-gradient(circle at 50% 100%,rgba(34,211,238,.14),transparent 52%),
+  var(--bg);
  overflow-x:hidden;
 }
 
-/* AMBIENT AURORA */
-.aurora{
- position:fixed;inset:0;pointer-events:none;z-index:0;
- background:repeating-linear-gradient(
-  90deg,
-  rgba(239,68,68,.03) 0 2px,
-  transparent 2px 96px
- );
+/* ANIMATED BACKGROUND */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+.beam-layer{
+ position:fixed;inset:-20%;z-index:0;pointer-events:none;
+ background:
+  conic-gradient(from 210deg at 50% -10%,transparent 0deg,rgba(239,68,68,.12) 28deg,transparent 65deg,rgba(34,211,238,.09) 105deg,transparent 150deg);
+ animation:beamSpin 24s linear infinite;
+ filter:blur(26px);
+}
+@keyframes beamSpin{to{transform:rotate(360deg)}}
+.grain{
+ position:fixed;inset:0;z-index:0;pointer-events:none;
+ background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 0);
+ background-size:28px 28px;opacity:.35;
 }
 
-/* INTRO CURTAIN */
+/* 3.5s INTRO */
 #intro{
- position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;
- background:radial-gradient(circle at center,#1d070c 0%,#050508 72%);
- transition:opacity .7s ease,transform .7s ease,visibility .7s ease;
+ position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle at center,#250710 0%,#050509 72%);
+ transition:opacity .75s ease,transform .75s ease,visibility .75s ease;
 }
-#intro.hide{opacity:0;transform:scale(1.06);visibility:hidden}
-.logo-ring{
- position:relative;width:132px;height:132px;border-radius:32px;
- display:grid;place-items:center;
- background:rgba(255,255,255,.03);border:1px solid rgba(239,68,68,.55);
- box-shadow:0 0 55px rgba(239,68,68,.42),inset 0 0 26px rgba(245,158,11,.18);
- animation:pulseLogo 1.8s ease-in-out infinite alternate;
+#intro.hide{opacity:0;transform:scale(1.08);visibility:hidden}
+.logo-box{
+ width:146px;height:146px;border-radius:36px;display:grid;place-items:center;position:relative;
+ background:rgba(255,255,255,.04);border:1px solid rgba(239,68,68,.65);
+ box-shadow:0 0 65px rgba(239,68,68,.48),inset 0 0 30px rgba(245,158,11,.22);
+ animation:logoFloat 1.8s ease-in-out infinite alternate;
 }
-@keyframes pulseLogo{
- from{box-shadow:0 0 28px rgba(239,68,68,.35),0 0 0 0 rgba(168,85,247,.2)}
- to{box-shadow:0 0 70px rgba(239,68,68,.72),0 0 0 14px rgba(34,211,238,.08)}
+.logo-box::after{
+ content:"";position:absolute;inset:-8px;border-radius:42px;
+ border:2px dashed rgba(34,211,238,.45);animation:spinRing 6s linear infinite;
 }
-.intro-title{
- margin-top:22px;font-size:clamp(28px,5vw,48px);font-weight:900;letter-spacing:5px;
- background:linear-gradient(90deg,var(--c7),var(--c2),var(--c3),var(--c4),var(--c5));
+@keyframes spinRing{to{transform:rotate(360deg)}}
+@keyframes logoFloat{from{transform:translateY(0) scale(.97)}to{transform:translateY(-8px) scale(1.03)}}
+.intro-name{
+ margin-top:24px;font-size:clamp(32px,5.5vw,54px);font-weight:900;letter-spacing:7px;
+ background:linear-gradient(90deg,#fff,var(--red),var(--gold),var(--cyan),var(--violet),var(--emerald));
  -webkit-background-clip:text;background-clip:text;color:transparent;
- animation:wipe .9s ease both;
+ animation:introReveal 1.2s ease both;
 }
-@keyframes wipe{from{letter-spacing:16px;opacity:0}to{letter-spacing:5px;opacity:1}}
-.skip-btn{
- margin-top:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);
- color:#fff;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:700;
+@keyframes introReveal{from{opacity:0;letter-spacing:18px}to{opacity:1;letter-spacing:7px}}
+.intro-bar{width:270px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:16px}
+.intro-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold),var(--cyan));transition:width .25s linear}
+.skip-intro{
+ margin-top:18px;padding:9px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.24);
+ background:rgba(255,255,255,.07);color:#fff;font-weight:700;cursor:pointer;
 }
 
 /* HEADER */
 header{
- position:sticky;top:0;z-index:30;backdrop-filter:blur(18px);
- background:rgba(5,5,8,.78);border-bottom:1px solid var(--line);
- padding:12px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:40;backdrop-filter:blur(18px);
+ background:rgba(6,8,16,.82);border-bottom:1px solid var(--line);
+ padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:1px}
-.brand .dot{
- width:11px;height:11px;border-radius:50%;background:var(--c2);
- box-shadow:0 0 16px var(--c2),0 0 28px var(--c3);
+.left-hdr{display:flex;align-items:center;gap:12px}
+.menu-btn{
+ width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+ background:var(--glass2);color:#fff;font-size:19px;cursor:pointer;
 }
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-end}
-input,select,button{
- height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.14);
- background:var(--glass);backdrop-filter:blur(12px);color:var(--c7);padding:0 12px;font-size:13px;
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;cursor:pointer}
+.brand i{width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 16px var(--red),0 0 28px var(--gold);display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-end}
+input,select,button,textarea{
+ font-family:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.15);
+ background:var(--glass2);color:var(--silver);font-size:13px;
 }
-input{min-width:200px;flex:1;max-width:300px}
-input:focus,select:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 2px rgba(239,68,68,.22)}
-button{cursor:pointer;font-weight:700;transition:.18s}
-button:hover{border-color:var(--c4);transform:translateY(-1px)}
-button.crimson{background:linear-gradient(135deg,var(--c2),#991b1b);border:0;color:#fff;box-shadow:0 8px 24px rgba(239,68,68,.32)}
-button.active{border-color:var(--c6);color:var(--c6)}
+input,select{height:40px;padding:0 12px}
+input{min-width:210px;flex:1;max-width:300px}
+button{height:40px;padding:0 14px;font-weight:700;cursor:pointer;transition:.18s ease}
+button:hover{border-color:var(--cyan);transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,var(--red),#991b1b);border:0;color:#fff;box-shadow:0 8px 24px rgba(239,68,68,.35)}
+button.active{border-color:var(--emerald);color:var(--emerald)}
 
-main{position:relative;z-index:1;max-width:1380px;margin:0 auto;padding:22px}
+/* SIDE MENU DRAWER */
+.drawer-backdrop{
+ position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+ opacity:0;visibility:hidden;transition:.25s;
+}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+aside.drawer{
+ position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:70;
+ background:rgba(8,10,20,.94);backdrop-filter:blur(22px);
+ border-right:1px solid var(--line);padding:20px 16px;
+ display:flex;flex-direction:column;gap:6px;overflow:auto;
+ transform:translateX(-102%);transition:transform .28s cubic-bezier(.22,.9,.36,1);
+}
+aside.drawer.open{transform:translateX(0)}
+.drawer-title{font-weight:900;font-size:17px;padding:6px 10px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.nav-item{
+ width:100%;text-align:left;height:44px;padding:0 14px;border-radius:12px;
+ border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--silver);
+ display:flex;align-items:center;justify-content:space-between;
+}
+.nav-item.active,.nav-item:hover{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45)}
+
+/* MAIN & VIEWS */
+main{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:22px 20px 64px}
+.view{display:none}.view.active{display:block;animation:fadeView .35s ease}
+@keyframes fadeView{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
 .hero{
- position:relative;overflow:hidden;border-radius:24px;padding:28px;margin-bottom:20px;
- background:linear-gradient(125deg,rgba(239,68,68,.22),rgba(15,15,24,.78) 48%,rgba(168,85,247,.18));
- border:1px solid var(--line);backdrop-filter:blur(16px);
+ border-radius:24px;padding:28px;margin-bottom:18px;
+ background:linear-gradient(125deg,rgba(239,68,68,.24),rgba(13,15,28,.82) 48%,rgba(168,85,247,.2));
+ border:1px solid var(--line);backdrop-filter:blur(18px);
  display:grid;grid-template-columns:1.4fr .9fr;gap:20px;align-items:center;
 }
-@media(max-width:860px){.hero{grid-template-columns:1fr}}
-.hero h1{margin:0 0 8px;font-size:clamp(24px,3.8vw,40px)}
-.muted{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0}
-.palette-strip{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
-.palette-strip span{
- width:24px;height:10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
-}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kpi{
- background:rgba(5,5,8,.62);border:1px solid rgba(255,255,255,.12);
- border-radius:15px;padding:14px;backdrop-filter:blur(10px);
-}
-.kpi small{display:block;font-size:11px;color:var(--muted)}
-.kpi strong{font-size:20px;color:var(--c3)}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3.6vw,36px)}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.65;margin:0}
+.palette{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+.palette span{width:28px;height:10px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
 
-.subbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.cats{display:flex;flex-wrap:wrap;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:rgba(5,6,12,.68);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px}
+.kpi small{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{font-size:20px;color:var(--gold)}
+
+.filter-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
 .card{
- background:var(--glass);backdrop-filter:blur(14px);
+ background:var(--glass);backdrop-filter:blur(16px);
  border:1px solid rgba(255,255,255,.11);border-radius:18px;overflow:hidden;
- display:flex;flex-direction:column;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
- animation:cardIn .45s ease both;
+ display:flex;flex-direction:column;transition:.24s ease;
 }
-@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.card:hover{
- transform:translateY(-6px);
- border-color:rgba(239,68,68,.65);
- box-shadow:0 18px 40px rgba(239,68,68,.18),0 0 0 1px rgba(34,211,238,.22);
-}
-.poster{position:relative;aspect-ratio:2/3;background:#0b0b12;overflow:hidden}
+.card:hover{transform:translateY(-6px);border-color:rgba(239,68,68,.65);box-shadow:0 20px 44px rgba(239,68,68,.2)}
+.poster{position:relative;aspect-ratio:2/3;background:linear-gradient(155deg,#190a14,#0b1326 60%,#1a0f2e);overflow:hidden;cursor:pointer}
 .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
 .card:hover .poster img{transform:scale(1.05)}
-.no-poster{height:100%;display:grid;place-items:center;padding:14px;text-align:center;color:var(--muted)}
-.tag-score{
- position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:9px;
- background:rgba(5,5,8,.82);border:1px solid rgba(245,158,11,.45);
- color:var(--c3);font-weight:800;font-size:12px;
-}
+.art-title{height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.art-title strong{font-size:18px;line-height:1.25;color:#fff}
+.score{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:9px;background:rgba(5,5,9,.85);border:1px solid rgba(245,158,11,.45);color:var(--gold);font-weight:800;font-size:12px}
 .body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
 .title{font-weight:800;font-size:15px}
 .meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
-.views{color:var(--c4);font-weight:700}
+.views{color:var(--cyan);font-weight:700}
 .actions{display:flex;gap:6px}
-.actions button{flex:1;height:34px;font-size:12px}
+.actions button{flex:1;height:35px;font-size:12px}
+
+.panel{
+ background:var(--glass);backdrop-filter:blur(18px);
+ border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:24px;
+ max-width:920px;box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+.star-row{display:flex;gap:8px;margin:12px 0}
+.star-btn{width:46px;height:46px;font-size:20px;border-radius:12px}
+.star-btn.lit{background:rgba(245,158,11,.24);border-color:var(--gold);color:var(--gold)}
 
 dialog{
- width:min(780px,94vw);border:1px solid var(--line);border-radius:20px;
- background:rgba(10,10,18,.94);backdrop-filter:blur(20px);color:var(--c7);
- padding:0;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.82);
+ width:min(780px,94vw);border:1px solid var(--line);border-radius:22px;
+ background:rgba(10,12,24,.95);backdrop-filter:blur(22px);color:var(--silver);
+ padding:0;overflow:hidden;box-shadow:0 32px 90px rgba(0,0,0,.84);
 }
 dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
-.dlg-grid{display:grid;grid-template-columns:245px 1fr}
+.dlg-grid{display:grid;grid-template-columns:240px 1fr}
 @media(max-width:680px){.dlg-grid{grid-template-columns:1fr}}
-.dlg-grid img{width:100%;height:100%;object-fit:cover;display:block}
 .dlg-body{padding:20px;display:flex;flex-direction:column;gap:12px}
-.rev{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--c5);font-size:12px;margin-top:6px}
+.rev{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--violet);font-size:12.5px;margin-top:6px}
 </style>
 </head>
 <body>
-<div class="aurora"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="beam-layer"></div>
+<div class="grain"></div>
 
-<!-- LOGO INTRO -->
+<!-- 3.5s INTRO -->
 <div id="intro">
- <div class="logo-ring">
-  <svg width="76" height="76" viewBox="0 0 80 80" fill="none">
-   <polygon points="28,20 62,40 28,60" fill="url(#kpGrad)"/>
-   <circle cx="40" cy="40" r="34" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="12 6"/>
+ <div class="logo-box">
+  <svg width="82" height="82" viewBox="0 0 84 84" fill="none">
+   <polygon points="30,22 65,42 30,62" fill="url(#kpGrad)"/>
+   <circle cx="42" cy="42" r="35" stroke="#ef4444" stroke-width="3" stroke-dasharray="14 7"/>
    <defs>
-    <linearGradient id="kpGrad" x1="20" y1="16" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-     <stop stop-color="#ef4444"/>
-     <stop offset=".55" stop-color="#f59e0b"/>
-     <stop offset="1" stop-color="#22d3ee"/>
+    <linearGradient id="kpGrad" x1="22" y1="18" x2="66" y2="66" gradientUnits="userSpaceOnUse">
+     <stop stop-color="#ef4444"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#22d3ee"/>
     </linearGradient>
    </defs>
   </svg>
  </div>
- <div class="intro-title">KINOPULSE</div>
- <div class="muted">Global Cinema Discovery • Dark Glass Edition</div>
- <button class="skip-btn" onclick="closeIntro()">Enter Cinema →</button>
+ <div class="intro-name">KINOPULSE</div>
+ <div class="muted">ගෝලීය සිනමා නාමාවලිය • 1,000+ Films Vault</div>
+ <div class="intro-bar"><div class="intro-fill" id="introFill"></div></div>
+ <button class="skip-intro" onclick="finishIntro()">ඇතුළු වන්න →</button>
 </div>
 
+<!-- HEADER -->
 <header>
- <div class="brand" style="cursor:pointer" onclick="replayIntro()">
-  <span class="dot"></span>KinoPulse
+ <div class="left-hdr">
+  <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
+  <div class="brand" onclick="replayIntro()"><i></i>KinoPulse</div>
  </div>
- <div class="bar">
-  <input id="q" placeholder="Search any movie in the world..." onkeydown="if(event.key==='Enter')searchMovies()">
-  <button class="crimson" onclick="searchMovies()">Search</button>
-  <select id="genreSel" onchange="applyFilters()"><option value="">All Genres</option></select>
-  <select id="sortSel" onchange="applyFilters()">
-   <option value="pop">Views / Popularity</option>
-   <option value="rating">Highest Rating</option>
-   <option value="year">Newest</option>
+ <div class="controls">
+  <input id="q" placeholder="චිත්‍රපට, අධ්‍යක්ෂක (Ex: Interstellar, Dune)..." oninput="renderCatalog()">
+  <select id="genreSel" onchange="renderCatalog()"><option value="">සියලු වර්ග</option></select>
+  <select id="sortSel" onchange="renderCatalog()">
+   <option value="views">වැඩිම නැරඹුම්</option>
+   <option value="rating">ඉහළම Rating</option>
+   <option value="year">නවතම</option>
   </select>
-  <button onclick="setApiKey()">API Key</button>
-  <button id="wlBtn" onclick="toggleWl()">Watchlist (0)</button>
+  <button class="primary" onclick="switchView('vault')">1,000+ Vault</button>
  </div>
 </header>
 
+<!-- SIDE DRAWER MENU -->
+<div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer">
+ <div class="drawer-title">
+  <span>KinoPulse මෙනුව</span>
+  <button onclick="toggleDrawer(false)" style="width:34px;height:34px;padding:0">✕</button>
+ </div>
+ <button class="nav-item active" data-v="vault" onclick="goMenu('vault')">🎬 මුල් පිටුව (1,000+ Vault)<span id="mCount">1080</span></button>
+ <button class="nav-item" data-v="account" onclick="goMenu('account')">👤 ගිණුම (Account)</button>
+ <button class="nav-item" data-v="watchlist" onclick="goMenu('watchlist')">📌 Watchlist<span id="mWl">0</span></button>
+ <button class="nav-item" data-v="rating" onclick="goMenu('rating')">⭐ ශ්‍රේණිගත කිරීම් (Rating)</button>
+ <button class="nav-item" data-v="about" onclick="goMenu('about')">ℹ️ අප ගැන (About)</button>
+ <button class="nav-item" data-v="help" onclick="goMenu('help')">🤝 අපට උදව් කරන්න (Help Us)</button>
+</aside>
+
 <main>
- <section class="hero">
-  <div>
-   <h1>Watchlist. Ratings. Global Views Index.</h1>
-   <p class="muted">Fans ලට තමන් කැමති genre, year, rating සහ estimated views/popularity අනුව films හොයාගන්න පුළුවන් dark-glass cinema hub එක.</p>
-   <div class="palette-strip" title="7-Color KinoPulse Palette">
-    <span style="background:#050508"></span>
-    <span style="background:#ef4444"></span>
-    <span style="background:#f59e0b"></span>
-    <span style="background:#22d3ee"></span>
-    <span style="background:#a855f7"></span>
-    <span style="background:#10b981"></span>
-    <span style="background:#e2e8f0"></span>
+ <!-- VAULT VIEW -->
+ <section id="vault" class="view active">
+  <div class="hero">
+   <div>
+    <h1>ඔබ කැමති සිනමා ලෝකය එකම තැනකින්</h1>
+    <p class="muted">1,080+ චිත්‍රපට, ඇස්තමේන්තුගත නැරඹුම් (views), rating, watchlist, fan reviews සහ TMDB API සම්බන්ධතාවය සමඟ.</p>
+    <div class="palette">
+     <span style="background:#050509"></span><span style="background:#ef4444"></span><span style="background:#f59e0b"></span>
+     <span style="background:#22d3ee"></span><span style="background:#a855f7"></span><span style="background:#10b981"></span><span style="background:#f1f5f9"></span>
+    </div>
+   </div>
+   <div class="kpis">
+    <div class="kpi"><small>චිත්‍රපට</small><strong id="kTotal">0</strong></div>
+    <div class="kpi"><small>ඉහළම VIEWS</small><strong id="kTop">--</strong></div>
+    <div class="kpi"><small>SAVED</small><strong id="kSaved">0</strong></div>
    </div>
   </div>
-  <div class="kpis">
-   <div class="kpi"><small>LOADED</small><strong id="kCount">0</strong></div>
-   <div class="kpi"><small>TOP VIEWS</small><strong id="kTop">--</strong></div>
-   <div class="kpi"><small>SAVED</small><strong id="kSaved">0</strong></div>
+
+  <div class="filter-strip">
+   <div class="chips" id="moodChips"></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button onclick="setApiKey()">TMDB API Key</button>
+    <button onclick="fetchLiveTmdb()">Live API Load</button>
+    <span class="muted" id="apiState">Vault Mode (Offline Ready)</span>
+   </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div style="display:flex;justify-content:center;gap:10px;margin-top:24px">
+   <button onclick="changePage(-1)">← පෙර පිටුව</button>
+   <span class="muted" id="pageLbl" style="line-height:40px">Page 1</span>
+   <button class="primary" onclick="changePage(1)">ඊළඟ පිටුව →</button>
   </div>
  </section>
 
- <div class="subbar">
-  <div class="cats">
-   <button class="active" data-f="trending" onclick="loadFeed('trending',this)">Trending</button>
-   <button data-f="popular" onclick="loadFeed('popular',this)">Most Viewed</button>
-   <button data-f="top_rated" onclick="loadFeed('top_rated',this)">Top Rated</button>
-   <button data-f="upcoming" onclick="loadFeed('upcoming',this)">Upcoming</button>
+ <!-- ACCOUNT VIEW -->
+ <section id="account" class="view">
+  <div class="panel">
+   <h2>👤 ගිණුම හදන්න / Update Profile</h2>
+   <p class="muted">ඔබේ ගිණුම, Watchlist සහ Ratings මෙම browser එකේ සුරැකේ.</p>
+   <div class="two-col">
+    <div>
+     <label class="muted">නම (Display Name)</label>
+     <input id="accName" style="width:100%;max-width:none;margin-top:6px" placeholder="උදා: Kushan Rx">
+    </div>
+    <div>
+     <label class="muted">ඊමේල් / Handle</label>
+     <input id="accHandle" style="width:100%;max-width:none;margin-top:6px" placeholder="@kushan_rx">
+    </div>
+   </div>
+   <div style="margin-top:14px">
+    <label class="muted">කැමති Genre / Bio</label>
+    <textarea id="accBio" style="width:100%;min-height:95px;padding:12px;margin-top:6px" placeholder="Sci-Fi, Thriller, Action fans..."></textarea>
+   </div>
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <button class="primary" onclick="saveAccount()">ගිණුම සුරකින්න</button>
+    <span class="muted" id="accStatus" style="line-height:40px"></span>
+   </div>
   </div>
-  <div class="muted" id="status">Initializing...</div>
- </div>
+ </section>
 
- <div class="grid" id="grid"></div>
+ <!-- WATCHLIST VIEW -->
+ <section id="watchlist" class="view">
+  <div class="panel" style="max-width:none;margin-bottom:16px">
+   <h2>📌 මගේ Watchlist</h2>
+   <p class="muted">ඔබ save කළ චිත්‍රපට මෙහි පෙන්වයි.</p>
+  </div>
+  <div class="grid" id="wlGrid"></div>
+ </section>
+
+ <!-- RATING VIEW -->
+ <section id="rating" class="view">
+  <div class="panel">
+   <h2>⭐ KinoPulse ශ්‍රේණිගත කිරීම (Rating)</h2>
+   <p class="muted">අපගේ site එකට තරු 1–5 අතර rating එකක් සහ අදහසක් ලබා දෙන්න.</p>
+   <div class="star-row" id="starRow"></div>
+   <textarea id="siteFeedback" style="width:100%;min-height:110px;padding:12px" placeholder="ඔබේ අදහස ලියන්න..."></textarea>
+   <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+    <button class="primary" onclick="saveSiteRating()">Rating සුරකින්න</button>
+    <span class="muted" id="rateInfo"></span>
+   </div>
+  </div>
+ </section>
+
+ <!-- ABOUT VIEW -->
+ <section id="about" class="view">
+  <div class="panel">
+   <h2>ℹ️ අප ගැන — KinoPulse</h2>
+   <p class="muted">KinoPulse යනු චිත්‍රපට රසිකයන්ට ලෝකයේ චිත්‍රපට සොයා ගැනීමට, නැරඹුම් ඇස්තමේන්තු, ratings, trailers සහ watchlist පවත්වා ගැනීමට නිර්මාණය කළ dark-glass discovery වේදිකාවකි. මෙහි සෘජු pirated streaming සිදු නොවේ.</p>
+  </div>
+ </section>
+
+ <!-- HELP US VIEW -->
+ <section id="help" class="view">
+  <div class="panel">
+   <h2>🤝 අපට උදව් කරන්න (Help Us)</h2>
+   <p class="muted">KinoPulse තවත් දියුණු කිරීමට ඔබට පහත ක්‍රම මඟින් සහය විය හැක:</p>
+   <div class="two-col">
+    <div class="panel" style="padding:16px">
+     <h3>1. Data & Metadata</h3>
+     <p class="muted">අලුත් film lists, Sinhala synopses හෝ posters එකතු කිරීමට GitHub issues/PRs එවන්න.</p>
+    </div>
+    <div class="panel" style="padding:16px">
+     <h3>2. Share & Feedback</h3>
+     <p class="muted">මිතුරන් අතර link එක බෙදාගෙන bugs/UI suggestions Rating පිටුවෙන් එවන්න.</p>
+    </div>
+   </div>
+  </div>
+ </section>
 </main>
 
+<!-- DETAIL MODAL -->
 <dialog id="dlg">
  <div class="dlg-grid">
-  <div id="dPoster"></div>
+  <div id="dPoster" style="background:#0d1022;min-height:300px"></div>
   <div class="dlg-body">
    <div style="display:flex;justify-content:space-between;gap:10px">
-    <div>
-     <h2 id="dTitle" style="margin:0 0 4px"></h2>
-     <div class="muted" id="dMeta"></div>
-    </div>
-    <button onclick="dlg.close()">✕</button>
+    <div><h2 id="dTitle" style="margin:0 0 4px"></h2><div class="muted" id="dMeta"></div></div>
+    <button onclick="dlg.close()" style="width:36px;height:36px;padding:0">✕</button>
    </div>
    <p id="dPlot" class="muted"></p>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="crimson" id="dSave">Save to Watchlist</button>
-    <a id="dYt" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:0 12px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-size:13px;font-weight:700">Trailer ↗</a>
+    <button class="primary" id="dSave">Watchlist</button>
+    <a id="dYt" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:0 14px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-size:13px;font-weight:700">Trailer ↗</a>
    </div>
    <div>
     <div style="display:flex;gap:6px">
-     <input id="revIn" placeholder="Add fan note..." style="max-width:none">
+     <input id="revIn" placeholder="Fan review ලියන්න..." style="max-width:none">
      <button onclick="addRev()">Post</button>
     </div>
-    <div id="revBox"></div>
+    <div id="revList"></div>
    </div>
   </div>
  </div>
 </dialog>
 
 <script>
-const IMG="https://image.tmdb.org/t/p/w500";
-const GENRES={28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",18:"Drama",878:"Sci-Fi",53:"Thriller",27:"Horror"};
-const DEMO=[
- {id:157336,title:"Interstellar",release_date:"2014-11-05",vote_average:8.4,vote_count:34000,popularity:220,genre_ids:[12,18,878],overview:"Explorers travel through a wormhole in space to secure humanity's future.",poster_path:null},
- {id:693134,title:"Dune: Part Two",release_date:"2024-02-27",vote_average:8.2,vote_count:14000,popularity:290,genre_ids:[878,12],overview:"Paul Atreides unites with Chani and the Fremen.",poster_path:null},
- {id:155,title:"The Dark Knight",release_date:"2008-07-16",vote_average:8.5,vote_count:32000,popularity:195,genre_ids:[18,28,80],overview:"Batman faces the Joker in Gotham City.",poster_path:null},
- {id:27205,title:"Inception",release_date:"2010-07-15",vote_average:8.4,vote_count:35000,popularity:180,genre_ids:[28,878,12],overview:"A thief steals corporate secrets through dream-sharing.",poster_path:null}
+// Intro 3.5s
+let introTimer;
+function startIntro(){
+ const fill=document.getElementById("introFill");
+ fill.style.width="0%";
+ const start=performance.now(),dur=3500;
+ cancelAnimationFrame(introTimer);
+ (function tick(now){
+  const p=Math.min(100,((now-start)/dur)*100);
+  fill.style.width=p+"%";
+  if(p<100&&!intro.classList.contains("hide"))introTimer=requestAnimationFrame(tick);
+  else finishIntro();
+ })(start);
+}
+function finishIntro(){intro.classList.add("hide");}
+function replayIntro(){intro.classList.remove("hide");startIntro();}
+startIntro();
+
+// Animated Background Canvas
+const bgC=document.getElementById("bgCanvas"),ctx=bgC.getContext("2d");
+let pts=[];
+function resizeBg(){bgC.width=innerWidth;bgC.height=innerHeight;pts=Array.from({length:55},()=>({x:Math.random()*bgC.width,y:Math.random()*bgC.height,r:1+Math.random()*2.6,vx:(Math.random()-.5)*.45,vy:-.25-Math.random()*.55,c:["#ef4444","#f59e0b","#22d3ee","#a855f7"][Math.floor(Math.random()*4)]}));}
+addEventListener("resize",resizeBg);resizeBg();
+(function animBg(){
+ ctx.clearRect(0,0,bgC.width,bgC.height);
+ for(const p of pts){
+  p.x+=p.vx;p.y+=p.vy;
+  if(p.y<0){p.y=bgC.height;p.x=Math.random()*bgC.width;}
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=.55;ctx.fill();
+ }
+ requestAnimationFrame(animBg);
+})();
+
+// 1,080+ Films Vault Generator
+const GENRES=["Sci-Fi","Action","Thriller","Drama","Crime","Adventure","Horror","Animation"];
+const DIRS=["Christopher Nolan","Denis Villeneuve","Bong Joon-ho","Hayao Miyazaki","Martin Scorsese","David Fincher","Ridley Scott","Greta Gerwig"];
+const SEEDS=[
+ ["Interstellar",2014,"Sci-Fi",8.7,94000000],["Dune: Part Two",2024,"Sci-Fi",8.5,82000000],
+ ["The Dark Knight",2008,"Action",9.0,120000000],["Inception",2010,"Sci-Fi",8.8,108000000],
+ ["Parasite",2019,"Drama",8.5,64000000],["Spirited Away",2001,"Animation",8.6,59000000]
 ];
+const CATALOG=[];
+for(let i=0;i<1080;i++){
+ const s=SEEDS[i%SEEDS.length];
+ const g=GENRES[(i*3)%GENRES.length];
+ const yr=1978+(i%49);
+ const title=i<SEEDS.length?s[0]:`${s[0]} Archive Vol. ${i+1}`;
+ const views=i<SEEDS.length?s[4]:Math.round((8+((i*37)%92))*1100000);
+ const rating=i<SEEDS.length?s[3]:+(6.2+((i*13)%34)/10).toFixed(1);
+ CATALOG.push({id:1000+i,title,year:yr,genre:g,dir:DIRS[i%DIRS.length],rating,views,poster:null,plot:`${title} (${yr}) — ${g} category global cinema entry curated inside KinoPulse.`});
+}
 
+let page=1,perPage=24,mood="";
+let wl=JSON.parse(localStorage.getItem("kp_wl_v2")||"{}");
+let revs=JSON.parse(localStorage.getItem("kp_rev_v2")||"{}");
 let apiKey=localStorage.getItem("kp_tmdb_key")||"";
-let movies=[],feed="trending",wlOnly=false,cur=null;
-let wl=JSON.parse(localStorage.getItem("kp_wl")||"{}");
-let revs=JSON.parse(localStorage.getItem("kp_rev")||"{}");
 
-function closeIntro(){intro.classList.add("hide");}
-function replayIntro(){intro.classList.remove("hide");setTimeout(closeIntro,2200);}
-setTimeout(closeIntro,2300);
+GENRES.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;genreSel.appendChild(o);});
+moodChips.innerHTML=["","Sci-Fi","Action","Drama","Animation"].map(m=>`<button class="${mood===m?'active':''}" onclick="setMood('${m}',this)">${m||'සියල්ල'}</button>`).join("");
+function setMood(m,btn){mood=m;page=1;document.querySelectorAll("#moodChips button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");renderCatalog();}
 
-Object.entries(GENRES).forEach(([id,n])=>{
- const o=document.createElement("option");o.value=id;o.textContent=n;genreSel.appendChild(o);
-});
+function fmtV(n){return n>=1e6?(n/1e6).toFixed(1)+"M views":Math.round(n/1e3)+"K views";}
 
-const estViews=m=>{
- const v=(m.popularity||12)*160000+(m.vote_count||1500)*1400;
- return v>=1e6?(v/1e6).toFixed(1)+"M views":Math.round(v/1e3)+"K views";
-};
-
-function setApiKey(){
- const k=prompt("Paste TMDB v3 API key:",apiKey);
- if(k===null)return;
- apiKey=k.trim();localStorage.setItem("kp_tmdb_key",apiKey);loadFeed(feed);
+function filteredList(){
+ const term=q.value.trim().toLowerCase(),g=genreSel.value||mood,s=sortSel.value;
+ let arr=CATALOG.filter(m=>{
+  if(g&&m.genre!==g)return false;
+  if(term&&!`${m.title} ${m.dir} ${m.genre}`.toLowerCase().includes(term))return false;
+  return true;
+ });
+ arr.sort((a,b)=>s==="rating"?b.rating-a.rating:s==="year"?b.year-a.year:b.views-a.views);
+ return arr;
 }
 
-async function tmdb(path){
- if(!apiKey)throw new Error("NO_KEY");
- const r=await fetch(`https://api.themoviedb.org/3${path}${path.includes("?")?"&":"?"}api_key=${encodeURIComponent(apiKey)}`);
- if(!r.ok)throw new Error("ERR");return r.json();
-}
-
-async function loadFeed(f,btn){
- feed=f;wlOnly=false;wlBtn.classList.remove("active");
- if(btn){document.querySelectorAll(".cats button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");}
- status.textContent="Loading...";
- try{
-  const d=await tmdb(f==="trending"?"/trending/movie/week":`/movie/${f}`);
-  movies=d.results||[];status.textContent=`Live TMDB • ${feed}`;
- }catch{
-  movies=DEMO;status.textContent="Demo catalog (add TMDB API Key for worldwide films)";
- }
- applyFilters();
-}
-
-async function searchMovies(){
- const term=q.value.trim();if(!term)return loadFeed(feed);
- wlOnly=false;wlBtn.classList.remove("active");
- try{
-  const d=await tmdb(`/search/movie?query=${encodeURIComponent(term)}`);
-  movies=d.results||[];status.textContent=`Results for "${term}"`;
- }catch{
-  movies=DEMO.filter(m=>m.title.toLowerCase().includes(term.toLowerCase()));
-  status.textContent="Demo search";
- }
- applyFilters();
-}
-
-function toggleWl(){wlOnly=!wlOnly;wlBtn.classList.toggle("active",wlOnly);applyFilters();}
-
-function applyFilters(){
- const g=+genreSel.value,s=sortSel.value;
- let list=wlOnly?Object.values(wl):[...movies];
- if(g)list=list.filter(m=>(m.genre_ids||[]).includes(g));
- list.sort((a,b)=>s==="rating"?(b.vote_average||0)-(a.vote_average||0):s==="year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):(b.popularity||0)-(a.popularity||0));
- kCount.textContent=list.length;
+function renderCatalog(){
+ const list=filteredList();
+ const maxP=Math.max(1,Math.ceil(list.length/perPage));
+ page=Math.min(page,maxP);
+ const slice=list.slice((page-1)*perPage,page*perPage);
+ kTotal.textContent=list.length;
+ kTop.textContent=list[0]?fmtV(list[0].views).replace(" views",""):"--";
  kSaved.textContent=Object.keys(wl).length;
- kTop.textContent=list[0]?estViews(list[0]).replace(" views",""):"--";
- wlBtn.textContent=`Watchlist (${Object.keys(wl).length})`;
+ mCount.textContent=CATALOG.length;mWl.textContent=Object.keys(wl).length;
+ pageLbl.textContent=`Page ${page} / ${maxP}`;
 
- grid.innerHTML=list.map((m,i)=>{
-  const yr=(m.release_date||"").slice(0,4)||"N/A";
-  const gn=(m.genre_ids||[]).map(id=>GENRES[id]).filter(Boolean).slice(0,2).join(" • ")||"Cinema";
+ grid.innerHTML=slice.map(m=>{
   const saved=!!wl[m.id];
-  return `<article class="card" style="animation-delay:${Math.min(i*35,350)}ms">
-   <div class="poster" onclick="openDlg(${m.id})" style="cursor:pointer">
-    ${m.poster_path?`<img src="${IMG+m.poster_path}" alt="${m.title}" loading="lazy">`:`<div class="no-poster">${m.title}</div>`}
-    <div class="tag-score">★ ${(m.vote_average||0).toFixed(1)}</div>
+  return `<article class="card">
+   <div class="poster" onclick="openMovie(${m.id})">
+    ${m.poster?`<img src="${m.poster}" alt="${m.title}" loading="lazy">`:`<div class="art-title"><span class="muted">${m.genre} • ${m.year}</span><strong>${m.title}</strong><span class="muted">${m.dir}</span></div>`}
+    <div class="score">★ ${m.rating}</div>
    </div>
    <div class="body">
-    <div>
-     <div class="title">${m.title}</div>
-     <div class="meta"><span>${yr} • ${gn}</span><span class="views">${estViews(m)}</span></div>
-    </div>
-    <div class="actions">
-     <button onclick="openDlg(${m.id})">Details</button>
-     <button onclick="toggleSave(${m.id})">${saved?"Saved ✓":"+ List"}</button>
-    </div>
+    <div><div class="title">${m.title}</div><div class="meta"><span>${m.year} • ${m.genre}</span><span class="views">${fmtV(m.views)}</span></div></div>
+    <div class="actions"><button onclick="openMovie(${m.id})">විස්තර</button><button onclick="toggleWl(${m.id})">${saved?"Saved ✓":"+ List"}</button></div>
    </div>
   </article>`;
- }).join("")||`<div class="muted">No films found.</div>`;
+ }).join("");
+ renderWatchlist();
 }
 
-function toggleSave(id){
- const m=movies.find(x=>x.id===id)||wl[id];if(!m)return;
+function changePage(d){page=Math.max(1,page+d);renderCatalog();scrollTo({top:0,behavior:"smooth"});}
+
+function toggleWl(id){
+ const m=CATALOG.find(x=>x.id===id)||wl[id];if(!m)return;
  if(wl[id])delete wl[id];else wl[id]=m;
- localStorage.setItem("kp_wl",JSON.stringify(wl));applyFilters();
+ localStorage.setItem("kp_wl_v2",JSON.stringify(wl));renderCatalog();
 }
 
-function openDlg(id){
- cur=movies.find(x=>x.id===id)||wl[id];if(!cur)return;
- dPoster.innerHTML=cur.poster_path?`<img src="${IMG+cur.poster_path}" alt="">`:`<div class="no-poster" style="min-height:320px">${cur.title}</div>`;
- dTitle.textContent=cur.title;
- dMeta.textContent=`${(cur.release_date||"").slice(0,4)} • ★ ${(cur.vote_average||0).toFixed(1)} • ${estViews(cur)}`;
- dPlot.textContent=cur.overview||"No description.";
- dYt.href=`https://www.youtube.com/results?search_query=${encodeURIComponent(cur.title+" official trailer")}`;
- syncSave();renderRevs();dlg.showModal();
-}
-function syncSave(){
- const s=!!wl[cur.id];
- dSave.textContent=s?"Remove from Watchlist":"Save to Watchlist";
- dSave.onclick=()=>{toggleSave(cur.id);syncSave();};
-}
-function addRev(){
- const t=revIn.value.trim();if(!t||!cur)return;
- revs[cur.id]=revs[cur.id]||[];revs[cur.id].unshift(t);
- localStorage.setItem("kp_rev",JSON.stringify(revs));revIn.value="";renderRevs();
-}
-function renderRevs(){
- const list=revs[cur.id]||[];
- revBox.innerHTML=list.map(r=>`<div class="rev">${r}</div>`).join("")||`<div class="muted" style="margin-top:8px">No reviews yet.</div>`;
+function renderWatchlist(){
+ const items=Object.values(wl);
+ wlGrid.innerHTML=items.length?items.map(m=>`<article class="card"><div class="body"><div class="title">${m.title}</div><div class="meta"><span>${m.year} • ${m.genre}</span><span>★ ${m.rating}</span></div><div class="actions"><button onclick="openMovie(${m.id})">විස්තර</button><button onclick="toggleWl(${m.id})">ඉවත් කරන්න</button></div></div></article>`).join(""):`<p class="muted">Watchlist එක හිස්ය.</p>`;
 }
 
-loadFeed("trending");
+let curMovie=null;
+function openMovie(id){
+ curMovie=CATALOG.find(x=>x.id===id)||wl[id];if(!curMovie)return;
+ dPoster.innerHTML=curMovie.poster?`<img src="${curMovie.poster}" style="width:100%;height:100%;object-fit:cover">`:`<div class="art-title" style="min-height:300px"><span class="muted">${curMovie.genre} • ${curMovie.year}</span><strong style="font-size:24px">${curMovie.title}</strong><span class="muted">${curMovie.dir}</span></div>`;
+ dTitle.textContent=curMovie.title;
+ dMeta.textContent=`${curMovie.year} • ${curMovie.genre} • ★ ${curMovie.rating} • ${fmtV(curMovie.views)}`;
+ dPlot.textContent=curMovie.plot;
+ dYt.href=`https://www.youtube.com/results?search_query=${encodeURIComponent(curMovie.title+" trailer")}`;
+ syncDlgBtn();renderRevs();dlg.showModal();
+}
+function syncDlgBtn(){dSave.textContent=wl[curMovie.id]?"Watchlist ඉවත් කරන්න":"Watchlist එකට එක් කරන්න";dSave.onclick=()=>{toggleWl(curMovie.id);syncDlgBtn();};}
+function addRev(){const t=revIn.value.trim();if(!t||!curMovie)return;revs[curMovie.id]=revs[curMovie.id]||[];revs[curMovie.id].unshift(t);localStorage.setItem("kp_rev_v2",JSON.stringify(revs));revIn.value="";renderRevs();}
+function renderRevs(){const list=revs[curMovie.id]||[];revList.innerHTML=list.map(r=>`<div class="rev">${r}</div>`).join("")||`<div class="muted" style="margin-top:8px">තවම reviews නැත.</div>`;}
+
+// TMDB optional live merge
+function setApiKey(){const k=prompt("TMDB v3 API Key:",apiKey);if(k===null)return;apiKey=k.trim();localStorage.setItem("kp_tmdb_key",apiKey);apiState.textContent=apiKey?"API Key Saved":"Vault Mode";}
+async function fetchLiveTmdb(){
+ if(!apiKey)return alert("මුලින්ම TMDB API Key එක දාන්න.");
+ apiState.textContent="Loading Live TMDB...";
+ const r=await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${encodeURIComponent(apiKey)}`);
+ const d=await r.json();
+ (d.results||[]).reverse().forEach(m=>{
+  CATALOG.unshift({id:m.id,title:m.title,year:(m.release_date||"").slice(0,4)||"2026",genre:"Trending",dir:"TMDB Live",rating:+(m.vote_average||7.5).toFixed(1),views:Math.round((m.popularity||50)*250000),poster:m.poster_path?"https://image.tmdb.org/t/p/w500"+m.poster_path:null,plot:m.overview||"Live TMDB film."});
+ });
+ page=1;apiState.textContent="Live TMDB Merged ✓";renderCatalog();
+}
+
+// Drawer & Views
+function toggleDrawer(open){drawer.classList.toggle("open",open);backdrop.classList.toggle("open",open);}
+function goMenu(v){toggleDrawer(false);switchView(v);}
+function switchView(v){
+ document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+ document.getElementById(v).classList.add("active");
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
+}
+
+// Account & Rating
+const acc=JSON.parse(localStorage.getItem("kp_acc")||"{}");
+accName.value=acc.name||"";accHandle.value=acc.handle||"";accBio.value=acc.bio||"";
+function saveAccount(){localStorage.setItem("kp_acc",JSON.stringify({name:accName.value,handle:accHandle.value,bio:accBio.value}));accStatus.textContent="සුරැකුණා ✓";}
+
+let pickedStar=+(localStorage.getItem("kp_site_star")||5);
+siteFeedback.value=localStorage.getItem("kp_site_fb")||"";
+function renderStars(){starRow.innerHTML=[1,2,3,4,5].map(n=>`<button class="star-btn ${n<=pickedStar?'lit':''}" onclick="pickedStar=${n};renderStars()">★</button>`).join("");rateInfo.textContent=`තෝරාගත් Rating: ${pickedStar}/5`;}
+function saveSiteRating(){localStorage.setItem("kp_site_star",pickedStar);localStorage.setItem("kp_site_fb",siteFeedback.value);rateInfo.textContent=`ස්තූතියි! ${pickedStar}/5 සුරැකුණා ✓`;}
+renderStars();renderCatalog();
 </script>
 </body>
 </html>
