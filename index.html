@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eSTER CineVault — Global Film Discovery</title>
+<style>
+:root{
+ --bg:#040a14;--panel:rgba(9,21,42,.88);--line:rgba(125,211,252,.22);
+ --txt:#eef6ff;--muted:#94b4d4;--cyan:#38bdf8;--mint:#34d399;--amber:#fbbf24;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;
+ background:
+  radial-gradient(circle at 15% 10%,rgba(56,189,248,.22),transparent 42%),
+  radial-gradient(circle at 88% 18%,rgba(59,130,246,.16),transparent 45%),
+  var(--bg);
+}
+header{
+ position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+ background:rgba(4,10,20,.88);border-bottom:1px solid var(--line);
+ padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+}
+.brand{font-weight:900;font-size:18px;letter-spacing:.6px;display:flex;align-items:center;gap:10px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{
+ padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(7,17,34,.9);color:#fff;font-size:13px;
+}
+main{max-width:1240px;margin:0 auto;padding:22px}
+.hero{
+ border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:22px;
+ background:linear-gradient(125deg,rgba(14,116,144,.32),rgba(9,21,42,.92) 55%,rgba(30,41,59,.85));
+ display:grid;grid-template-columns:1.4fr .8fr;gap:18px;align-items:center;
+}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{margin:0 0 10px;font-size:clamp(24px,3.6vw,38px)}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:rgba(4,10,20,.72);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{font-size:20px;color:var(--mint)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{
+ background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;
+ display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+ transition:transform .18s ease,border-color .18s ease;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.poster{
+ height:128px;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;
+ background:linear-gradient(135deg,rgba(56,189,248,.28),rgba(15,23,42,.95));
+ border:1px solid rgba(125,211,252,.18);
+}
+.badge{align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(4,10,20,.7);color:#bae6fd}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.views{color:var(--amber);font-weight:800}
+.actions{display:flex;gap:8px}
+button{
+ flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+ background:rgba(255,255,255,.05);color:#fff;font-weight:700;cursor:pointer;font-size:12.5px;
+}
+button.primary{background:linear-gradient(90deg,var(--cyan),var(--mint));color:#03121d;border:0}
+
+dialog{
+ width:min(560px,92vw);border:1px solid var(--line);border-radius:18px;
+ background:#071428;color:#fff;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.65);
+}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><i></i>eSTER CineVault</div>
+ <div class="controls">
+  <input id="q" placeholder="Search film, director, tag..." oninput="render()">
+  <select id="genre" onchange="render()">
+   <option value="all">All Genres</option>
+   <option value="Sci-Fi">Sci-Fi</option>
+   <option value="Crime">Crime</option>
+   <option value="Action">Action</option>
+   <option value="Drama">Drama</option>
+  </select>
+  <select id="sort" onchange="render()">
+   <option value="views">Sort: Most Views / Popular</option>
+   <option value="rating">Sort: Highest Rating</option>
+   <option value="year">Sort: Newest</option>
+  </select>
+  <button id="wlBtn" onclick="toggleWatchFilter()">Watchlist (0)</button>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <div>
+   <h1>Global Film Discovery & Fan Index</h1>
+   <p class="muted">Fans ලට තමන් කැමති genre, year, rating සහ views/popularity index අනුව films තෝරාගන්න පුළුවන් discovery portal එක. (Demo catalog included; plug in TMDB API for worldwide films.)</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><small>CATALOGED</small><strong id="stCount">0</strong></div>
+   <div class="stat"><small>TOTAL VIEWS IDX</small><strong id="stViews">0</strong></div>
+   <div class="stat"><small>SAVED</small><strong id="stSaved">0</strong></div>
+  </div>
+ </section>
+
+ <section class="grid" id="grid"></section>
+</main>
+
+<dialog id="dlg">
+ <h2 id="dTitle" style="margin:0 0 6px"></h2>
+ <div class="muted" id="dMeta" style="margin-bottom:12px"></div>
+ <p class="muted" id="dPlot" style="margin-bottom:16px"></p>
+ <div class="actions">
+  <button class="primary" id="dSave">Save to Watchlist</button>
+  <button onclick="dlg.close()">Close</button>
+ </div>
+</dialog>
+
+<script>
+const FILMS=[
+ {id:"interstellar",title:"Interstellar",year:2014,genre:"Sci-Fi",dir:"Christopher Nolan",rating:8.7,views:48200000,runtime:"169m",plot:"A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival."},
+ {id:"dune2",title:"Dune: Part Two",year:2024,genre:"Sci-Fi",dir:"Denis Villeneuve",rating:8.5,views:39500000,runtime:"166m",plot:"Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family."},
+ {id:"darkknight",title:"The Dark Knight",year:2008,genre:"Action",dir:"Christopher Nolan",rating:9.0,views:61400000,runtime:"152m",plot:"Batman raises the stakes in his war on crime as the Joker plunges Gotham into anarchy."},
+ {id:"inception",title:"Inception",year:2010,genre:"Sci-Fi",dir:"Christopher Nolan",rating:8.8,views:53900000,runtime:"148m",plot:"A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea."},
+ {id:"heat",title:"Heat",year:1995,genre:"Crime",dir:"Michael Mann",rating:8.3,views:18400000,runtime:"170m",plot:"A master criminal and a relentless detective collide across Los Angeles."},
+ {id:"parasite",title:"Parasite",year:2019,genre:"Drama",dir:"Bong Joon-ho",rating:8.5,views:31200000,runtime:"132m",plot:"Greed and class discrimination threaten a newly formed symbiotic relationship between two families."}
+];
+
+let saved=new Set(JSON.parse(localStorage.getItem("cine_saved")||"[]"));
+let onlySaved=false;
+
+const fmtViews=n=>n>=1e6?(n/1e6).toFixed(1)+"M views":(n/1e3).toFixed(0)+"K views";
+
+function toggleWatchFilter(){
+ onlySaved=!onlySaved;
+ wlBtn.style.borderColor=onlySaved?"var(--mint)":"var(--line)";
+ render();
+}
+
+function toggleSave(id){
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ localStorage.setItem("cine_saved",JSON.stringify([...saved]));
+ render();
+}
+
+function openFilm(f){
+ dTitle.textContent=`${f.title} (${f.year})`;
+ dMeta.textContent=`${f.genre} • ${f.runtime} • Dir: ${f.dir} • ★ ${f.rating} • ${fmtViews(f.views)}`;
+ dPlot.textContent=f.plot;
+ dSave.textContent=saved.has(f.id)?"Remove from Watchlist":"Save to Watchlist";
+ dSave.onclick=()=>{toggleSave(f.id);dlg.close();};
+ dlg.showModal();
+}
+
+function render(){
+ const term=q.value.trim().toLowerCase();
+ const g=genre.value;
+ const s=sort.value;
+
+ let list=FILMS.filter(f=>{
+  if(onlySaved&&!saved.has(f.id))return false;
+  if(g!=="all"&&f.genre!==g)return false;
+  if(term&&!`${f.title} ${f.dir} ${f.genre}`.toLowerCase().includes(term))return false;
+  return true;
+ });
+
+ list.sort((a,b)=>s==="views"?b.views-a.views:s==="rating"?b.rating-a.rating:b.year-a.year);
+
+ stCount.textContent=FILMS.length;
+ stViews.textContent=(FILMS.reduce((a,b)=>a+b.views,0)/1e6).toFixed(0)+"M";
+ stSaved.textContent=saved.size;
+ wlBtn.textContent=`Watchlist (${saved.size})`;
+
+ grid.innerHTML=list.map(f=>`
+  <article class="card">
+   <div>
+    <div class="poster">
+     <span class="badge">${f.genre} • ${f.year}</span>
+     <div>
+      <div style="font-weight:900;font-size:17px">${f.title}</div>
+      <div style="font-size:12px;color:#cbd5e1">${f.dir}</div>
+     </div>
+    </div>
+    <div class="meta" style="margin-top:10px">
+     <span>★ ${f.rating} • ${f.runtime}</span>
+     <span class="views">${fmtViews(f.views)}</span>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="primary" onclick='openFilm(${JSON.stringify(f)})'>Details</button>
+    <button onclick="toggleSave('${f.id}')">${saved.has(f.id)?"Saved ✓":"+ List"}</button>
+   </div>
+  </article>
+ `).join("")||`<p class="muted">No matching films found.</p>`;
+}
+render();
+</script>
+</body>
+</html>
